@@ -247,7 +247,7 @@ class Settings:
             log_level=_env_str("LOG_LEVEL", "INFO").upper(),
             api_timeout_seconds=_env_int("API_TIMEOUT_SECONDS", 30),
             api_max_retries=_env_int("API_MAX_RETRIES", 1),
-            key_cooldown_seconds=float(_env_int("KEY_COOLDOWN_SECONDS", 60)),
+            key_cooldown_seconds=_env_float("KEY_COOLDOWN_SECONDS", 60.0),
             pause_when_idle=_env_bool("PAUSE_WHEN_IDLE", True),
             idle_poll_seconds=_env_int("IDLE_POLL_SECONDS", 20),
             web_host=_env_str("WEB_HOST", "127.0.0.1"),
@@ -296,6 +296,12 @@ class Settings:
             raise ValueError("MAX_IMAGE_WIDTH must be >= 320")
         if self.api_timeout_seconds < 1:
             raise ValueError("API_TIMEOUT_SECONDS must be >= 1")
+        if self.api_max_retries < 0:
+            raise ValueError("API_MAX_RETRIES must be >= 0")
+        if self.key_cooldown_seconds < 0:
+            raise ValueError("KEY_COOLDOWN_SECONDS must be >= 0")
+        if self.max_tokens < 1:
+            raise ValueError("MAX_TOKENS must be >= 1")
         if self.idle_poll_seconds < 1:
             raise ValueError("IDLE_POLL_SECONDS must be >= 1")
         if not 1 <= self.web_port <= 65535:

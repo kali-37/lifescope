@@ -184,6 +184,19 @@ class TestValidate:
         with pytest.raises(ValueError, match="API_TIMEOUT_SECONDS"):
             Settings(**_base_kwargs(api_timeout_seconds=0)).validate()
 
+    def test_api_max_retries_negative(self) -> None:
+        with pytest.raises(ValueError, match="API_MAX_RETRIES"):
+            Settings(**_base_kwargs(api_max_retries=-1)).validate()
+
+    def test_key_cooldown_negative(self) -> None:
+        with pytest.raises(ValueError, match="KEY_COOLDOWN_SECONDS"):
+            Settings(**_base_kwargs(key_cooldown_seconds=-0.5)).validate()
+
+    @pytest.mark.parametrize("tokens", [0, -100])
+    def test_max_tokens_below_one(self, tokens) -> None:
+        with pytest.raises(ValueError, match="MAX_TOKENS"):
+            Settings(**_base_kwargs(max_tokens=tokens)).validate()
+
 
 # ── from_env overrides ────────────────────────────────────────────────────────
 class TestFromEnv:
@@ -229,6 +242,15 @@ class TestFromEnv:
         monkeypatch.setenv("SCREENSHOT_QUALITY", "999")
         with pytest.raises(ValueError, match="SCREENSHOT_QUALITY"):
             Settings.from_env(env_file=tmp_path / "nonexistent.env")
+
+    def test_key_cooldown_preserves_fractional_seconds(self, monkeypatch, tmp_path) -> None:
+        # Regression: KEY_COOLDOWN_SECONDS is a float; a fractional env value must
+        # survive parsing instead of being dropped back to the default by int().
+        monkeypatch.setenv("DATA_DIR", str(tmp_path))
+        monkeypatch.setenv("OPENROUTER_KEYS", "sk-x")
+        monkeypatch.setenv("KEY_COOLDOWN_SECONDS", "60.5")
+        s = Settings.from_env(env_file=tmp_path / "nonexistent.env")
+        assert s.key_cooldown_seconds == 60.5
 
     def test_openrouter_api_key_fallback(self, monkeypatch, tmp_path) -> None:
         # OPENROUTER_KEYS absent -> falls back to OPENROUTER_API_KEY.
