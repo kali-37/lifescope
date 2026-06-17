@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from datetime import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -56,9 +57,55 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _env_float(name: str, default: float) -> float:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
+
+
 def _env_str(name: str, default: str) -> str:
     raw = os.getenv(name)
     return raw if raw else default
+
+
+def _parse_window(raw: str, default: tuple[time, time]) -> tuple[time, time]:
+    """Parse a ``"HH:MM-HH:MM"`` window into a ``(start, end)`` time pair.
+
+    The window may wrap past midnight (e.g. ``23:00-07:00``); callers interpret a
+    ``start > end`` pair as "spans midnight". Malformed input falls back to
+    ``default`` rather than raising, so a typo in ``.env`` degrades gracefully
+    instead of crashing the daemon at startup.
+    """
+    try:
+        lo_s, hi_s = raw.split("-", 1)
+        lo_h, lo_m = (int(x) for x in lo_s.strip().split(":", 1))
+        hi_h, hi_m = (int(x) for x in hi_s.strip().split(":", 1))
+        return time(lo_h, lo_m), time(hi_h, hi_m)
+    except (ValueError, AttributeError):
+        return default
+
+
+def _parse_csv(raw: str) -> tuple[str, ...]:
+    """Parse a comma-separated list into a tuple of trimmed, non-empty items."""
+    return tuple(item.strip() for item in raw.split(",") if item.strip())
+
+
+def in_window(moment: time, window: tuple[time, time]) -> bool:
+    """True if ``moment`` falls inside ``window``, which may wrap past midnight.
+
+    A non-wrapping window (``start <= end``, e.g. 09:00–17:00) is a simple
+    inclusive-start, exclusive-end range. A wrapping window (``start > end``, e.g.
+    23:00–05:00) matches times at or after the start OR before the end — i.e. the
+    overnight span. Used for quiet-hours and biological-night checks.
+    """
+    start, end = window
+    if start <= end:
+        return start <= moment < end
+    return moment >= start or moment < end
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,6 +154,49 @@ class Settings:
 
     # Per-call generation budget for the vision model.
     max_tokens: int = field(default=400)
+
+    # ── Screen-diff idle gate (token saver) ───────────────────────────────────
+    # When the focused screen barely changed since the previous capture (the
+    # changed-pixel fraction is below the threshold), the frame is treated as
+    # idle: the vision call is skipped and a lightweight idle row is stored. This
+    # saves OpenRouter tokens on static screens. 0.05 ⇒ ≥95% identical ⇒ idle.
+    idle_diff_threshold: float = 0.05
+    idle_skip_ai: bool = True
+
+    # ── Webcam presence sensor (local OpenCV Haar; frames never transmitted) ───
+    # Off by default — opt-in. When enabled, a separate poll samples face presence
+    # locally on its own cadence (decoupled from the screenshot tick) and persists
+    # only the derived boolean + counters. Requires the optional `[webcam]` extra.
+    webcam_enabled: bool = False
+    webcam_index: int = 0
+    webcam_poll_seconds: int = 60
+    sitting_alert_minutes: int = 30
+
+    # ── Calm-tech nudge engine ────────────────────────────────────────────────
+    nudges_enabled: bool = True
+    nudge_cooldown_minutes: int = 20
+    nudge_max_per_hour: int = 2
+    # Quiet hours during which nudges are suppressed (may wrap past midnight).
+    nudge_quiet_hours: tuple[time, time] = (time(23, 0), time(7, 0))
+
+    # ── Chronotype (cold-start; personal calibration overrides later) ──────────
+    # The user's biological-night window: demanding work inside it is penalized by
+    # HMI Signal 2. May wrap past midnight.
+    night_window: tuple[time, time] = (time(23, 0), time(5, 0))
+
+    # ── Capture blocklist ─────────────────────────────────────────────────────
+    # App-name substrings (case-insensitive) whose frames are never captured —
+    # the interval is excluded entirely, never inferred as idle work.
+    capture_blocklist: tuple[str, ...] = ()
+
+    # ── Premium / deep-analysis model ─────────────────────────────────────────
+    # A separate, stronger model used for on-demand deep analysis (and, in
+    # `everywhere` mode, for all guidance). `off` disables it; `occasional` routes
+    # only explicit deep-analysis requests to it; `everywhere` uses it throughout.
+    premium_mode: str = "off"
+    premium_api_key: str = ""
+    premium_model: str = ""
+    premium_base_url: str = "https://openrouter.ai/api/v1/chat/completions"
 
     @classmethod
     def from_env(cls, *, env_file: Path | None = None) -> Settings:
@@ -162,6 +252,34 @@ class Settings:
             idle_poll_seconds=_env_int("IDLE_POLL_SECONDS", 20),
             web_host=_env_str("WEB_HOST", "127.0.0.1"),
             web_port=_env_int("WEB_PORT", 8765),
+            # ── Screen-diff idle gate ──
+            idle_diff_threshold=_env_float("IDLE_DIFF_THRESHOLD", 0.05),
+            idle_skip_ai=_env_bool("IDLE_SKIP_AI", True),
+            # ── Webcam presence ──
+            webcam_enabled=_env_bool("WEBCAM_ENABLED", False),
+            webcam_index=_env_int("WEBCAM_INDEX", 0),
+            webcam_poll_seconds=_env_int("WEBCAM_POLL_SECONDS", 60),
+            sitting_alert_minutes=_env_int("SITTING_ALERT_MINUTES", 30),
+            # ── Nudges ──
+            nudges_enabled=_env_bool("NUDGES_ENABLED", True),
+            nudge_cooldown_minutes=_env_int("NUDGE_COOLDOWN_MINUTES", 20),
+            nudge_max_per_hour=_env_int("NUDGE_MAX_PER_HOUR", 2),
+            nudge_quiet_hours=_parse_window(
+                _env_str("NUDGE_QUIET_HOURS", "23:00-07:00"), (time(23, 0), time(7, 0))
+            ),
+            # ── Chronotype ──
+            night_window=_parse_window(
+                _env_str("NIGHT_WINDOW", "23:00-05:00"), (time(23, 0), time(5, 0))
+            ),
+            # ── Capture blocklist ──
+            capture_blocklist=_parse_csv(_env_str("CAPTURE_BLOCKLIST", "")),
+            # ── Premium ──
+            premium_mode=_env_str("PREMIUM_MODE", "off").strip().lower(),
+            premium_api_key=_env_str("PREMIUM_API_KEY", ""),
+            premium_model=_env_str("PREMIUM_MODEL", ""),
+            premium_base_url=_env_str(
+                "PREMIUM_BASE_URL", "https://openrouter.ai/api/v1/chat/completions"
+            ),
         )
         settings.validate()
         return settings
@@ -182,11 +300,46 @@ class Settings:
             raise ValueError("IDLE_POLL_SECONDS must be >= 1")
         if not 1 <= self.web_port <= 65535:
             raise ValueError("WEB_PORT must be in 1..65535")
+        if not 0.0 <= self.idle_diff_threshold <= 1.0:
+            raise ValueError("IDLE_DIFF_THRESHOLD must be in 0.0..1.0")
+        if self.webcam_poll_seconds < 1:
+            raise ValueError("WEBCAM_POLL_SECONDS must be >= 1")
+        if self.webcam_index < 0:
+            raise ValueError("WEBCAM_INDEX must be >= 0")
+        if self.sitting_alert_minutes < 1:
+            raise ValueError("SITTING_ALERT_MINUTES must be >= 1")
+        if self.nudge_cooldown_minutes < 0:
+            raise ValueError("NUDGE_COOLDOWN_MINUTES must be >= 0")
+        if self.nudge_max_per_hour < 0:
+            raise ValueError("NUDGE_MAX_PER_HOUR must be >= 0")
+        if self.premium_mode not in {"off", "occasional", "everywhere"}:
+            raise ValueError("PREMIUM_MODE must be one of: off, occasional, everywhere")
 
     @property
     def status_path(self) -> Path:
         """Path to the daemon heartbeat the web dashboard reads."""
         return self.data_dir / "status.json"
+
+    @property
+    def premium_enabled(self) -> bool:
+        """True when a usable premium model is configured and not turned off."""
+        return (
+            self.premium_mode != "off"
+            and bool(self.premium_api_key)
+            and bool(self.premium_model)
+        )
+
+    def is_blocked_app(self, app_name: str | None) -> bool:
+        """True when ``app_name`` matches any capture-blocklist substring.
+
+        Matching is case-insensitive substring containment so a single entry like
+        ``"bank"`` covers "MyBank", "bank-app", etc. An empty/None app name never
+        matches (we cannot blocklist what we cannot identify).
+        """
+        if not app_name or not self.capture_blocklist:
+            return False
+        lowered = app_name.lower()
+        return any(token.lower() in lowered for token in self.capture_blocklist)
 
     def ensure_dirs(self) -> None:
         """Create the data/screenshot directories if missing (idempotent)."""

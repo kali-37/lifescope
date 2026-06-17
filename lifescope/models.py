@@ -131,6 +131,10 @@ class Snapshot:
     session_id: str
     interval_minutes: int
     screenshot_path: str | None = None
+    # True when the screen-diff idle gate skipped the vision call for a static
+    # screen. The row still counts time, but its analysis is a synthetic idle
+    # marker rather than a model inference.
+    is_idle: bool = False
 
     def to_row(self) -> dict[str, Any]:
         """Flatten to a dict matching the ``snapshots`` table columns."""
@@ -151,6 +155,7 @@ class Snapshot:
             "tags": json.dumps(a.tags),
             "interval_minutes": self.interval_minutes,
             "parse_error": int(a.parse_error),
+            "is_idle": int(self.is_idle),
             "raw_response": a.raw_response,
             "session_id": self.session_id,
         }

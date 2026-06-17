@@ -45,10 +45,36 @@ class Database:
 
     # ── Lifecycle ─────────────────────────────────────────────────────────────
     def init_schema(self) -> Database:
-        """Create tables and indexes if they do not exist (idempotent)."""
+        """Create tables and indexes if they do not exist (idempotent).
+
+        ``CREATE TABLE IF NOT EXISTS`` creates the new v2 tables but cannot add a
+        column to a ``snapshots`` table that already exists from a v1 install, so
+        :meth:`_migrate_columns` performs the additive column back-fill afterwards.
+        Both steps are safe to run on every startup.
+        """
         self._conn.executescript(_SCHEMA_PATH.read_text(encoding="utf-8"))
+        self._migrate_columns()
         self._conn.commit()
         return self
+
+    # New nullable/defaulted columns added to existing tables, keyed by table.
+    # Each is applied with ``ALTER TABLE ... ADD COLUMN`` only when absent, so an
+    # upgrade from a v1 database gains them without data loss and a fresh database
+    # (already carrying them from schema.sql) is left untouched.
+    _COLUMN_MIGRATIONS: dict[str, dict[str, str]] = {
+        "snapshots": {"is_idle": "INTEGER DEFAULT 0"},
+    }
+
+    def _migrate_columns(self) -> None:
+        """Add any missing additive columns to pre-existing tables (idempotent)."""
+        for table, columns in self._COLUMN_MIGRATIONS.items():
+            existing = {
+                str(row["name"])
+                for row in self.query(f"PRAGMA table_info({table})")
+            }
+            for name, decl in columns.items():
+                if name not in existing:
+                    self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
 
     def close(self) -> None:
         self._conn.close()

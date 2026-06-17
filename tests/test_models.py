@@ -180,9 +180,18 @@ class TestSnapshotToRow:
             "timestamp", "date", "hour", "monitor_index", "screenshot_path",
             "activity", "category", "dopamine_level", "focus_score", "app_name",
             "details", "discipline_alert", "tags", "interval_minutes",
-            "parse_error", "session_id", "raw_response",
+            "parse_error", "is_idle", "session_id", "raw_response",
         }
         assert set(row.keys()) == expected_keys
+
+    def test_is_idle_defaults_to_zero_and_serializes_as_int(self) -> None:
+        row = self._snapshot().to_row()
+        assert row["is_idle"] == 0
+        assert isinstance(row["is_idle"], int)
+
+    def test_is_idle_true_serializes_as_one(self) -> None:
+        row = self._snapshot(is_idle=True).to_row()
+        assert row["is_idle"] == 1
 
     def test_row_values(self) -> None:
         row = self._snapshot().to_row()
