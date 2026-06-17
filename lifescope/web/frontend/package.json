@@ -1,0 +1,13 @@
+{
+  "name": "lifescope-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Framework-free TypeScript frontend for the LifeScope dashboard.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}

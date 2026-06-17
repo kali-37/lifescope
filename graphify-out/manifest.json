@@ -1,0 +1,322 @@
+{
+  "/home/kali_37/common/productivity/.claude/settings.local.json": {
+    "mtime": 1781578760.6848137,
+    "ast_hash": "fc1e555ff911e1ab18d6065c42adb1a8",
+    "semantic_hash": "fc1e555ff911e1ab18d6065c42adb1a8"
+  },
+  "/home/kali_37/common/productivity/claude_script.sh": {
+    "mtime": 1781579038.188177,
+    "ast_hash": "02efb9752ff5213e2c854e9177fa83f4",
+    "semantic_hash": "02efb9752ff5213e2c854e9177fa83f4"
+  },
+  "/home/kali_37/common/productivity/lifescope/__init__.py": {
+    "mtime": 1781536376.8891864,
+    "ast_hash": "8b62599565deb1d805e670e05b4dd8fc",
+    "semantic_hash": "8b62599565deb1d805e670e05b4dd8fc"
+  },
+  "/home/kali_37/common/productivity/lifescope/__main__.py": {
+    "mtime": 1781536735.9703796,
+    "ast_hash": "bac9f90c0a16e28ad287e9d5204030bc",
+    "semantic_hash": "bac9f90c0a16e28ad287e9d5204030bc"
+  },
+  "/home/kali_37/common/productivity/lifescope/activity.py": {
+    "mtime": 1781604028.1265364,
+    "ast_hash": "837c57cc0b79738d7d94fc7ebd82608a",
+    "semantic_hash": "837c57cc0b79738d7d94fc7ebd82608a"
+  },
+  "/home/kali_37/common/productivity/lifescope/analytics/__init__.py": {
+    "mtime": 1781536886.2585266,
+    "ast_hash": "ba541920ac9378831513dab1325a2ec3",
+    "semantic_hash": "ba541920ac9378831513dab1325a2ec3"
+  },
+  "/home/kali_37/common/productivity/lifescope/analytics/queries.py": {
+    "mtime": 1781610256.496645,
+    "ast_hash": "017b00ca4693d86e6e3c8c3fcaafb126",
+    "semantic_hash": "017b00ca4693d86e6e3c8c3fcaafb126"
+  },
+  "/home/kali_37/common/productivity/lifescope/analytics/ranges.py": {
+    "mtime": 1781543207.0737848,
+    "ast_hash": "484faa28f6e80cd81cc09814b95a9091",
+    "semantic_hash": "484faa28f6e80cd81cc09814b95a9091"
+  },
+  "/home/kali_37/common/productivity/lifescope/analytics/report.py": {
+    "mtime": 1781539928.4889722,
+    "ast_hash": "2e2c250990390e7dd937a12dfeb4b1ed",
+    "semantic_hash": "2e2c250990390e7dd937a12dfeb4b1ed"
+  },
+  "/home/kali_37/common/productivity/lifescope/app.py": {
+    "mtime": 1781542229.569923,
+    "ast_hash": "a88610b5bab80af925ffaf2012757751",
+    "semantic_hash": "a88610b5bab80af925ffaf2012757751"
+  },
+  "/home/kali_37/common/productivity/lifescope/capture.py": {
+    "mtime": 1781604261.4611073,
+    "ast_hash": "1d2127ffcf3c35b887fe0dcd79df2c9d",
+    "semantic_hash": "1d2127ffcf3c35b887fe0dcd79df2c9d"
+  },
+  "/home/kali_37/common/productivity/lifescope/cli/__init__.py": {
+    "mtime": 1781542354.361539,
+    "ast_hash": "30787efbf5b0b058fc8540c4d0df18f1",
+    "semantic_hash": "30787efbf5b0b058fc8540c4d0df18f1"
+  },
+  "/home/kali_37/common/productivity/lifescope/cli/dashboard.py": {
+    "mtime": 1781542334.3636005,
+    "ast_hash": "78953cdc15177589728ed4e03d2e58a9",
+    "semantic_hash": "78953cdc15177589728ed4e03d2e58a9"
+  },
+  "/home/kali_37/common/productivity/lifescope/cli/overview.py": {
+    "mtime": 1781539394.2598264,
+    "ast_hash": "2a8692b2e425a86837b32a6792d3cecf",
+    "semantic_hash": "2a8692b2e425a86837b32a6792d3cecf"
+  },
+  "/home/kali_37/common/productivity/lifescope/cli/track.py": {
+    "mtime": 1781536735.008378,
+    "ast_hash": "e75f4c1753d185ad096ef7598eb8d0dc",
+    "semantic_hash": "e75f4c1753d185ad096ef7598eb8d0dc"
+  },
+  "/home/kali_37/common/productivity/lifescope/config.py": {
+    "mtime": 1781609930.4051545,
+    "ast_hash": "a1a960546ef2f08ad799330857596602",
+    "semantic_hash": "a1a960546ef2f08ad799330857596602"
+  },
+  "/home/kali_37/common/productivity/lifescope/focus.py": {
+    "mtime": 1781604122.5412383,
+    "ast_hash": "3de8ef13f4d21728dc1f05c2384b7afa",
+    "semantic_hash": "3de8ef13f4d21728dc1f05c2384b7afa"
+  },
+  "/home/kali_37/common/productivity/lifescope/logging_setup.py": {
+    "mtime": 1781536436.3554928,
+    "ast_hash": "d559203bd776f90b8c0bb5f79d8c7f82",
+    "semantic_hash": "d559203bd776f90b8c0bb5f79d8c7f82"
+  },
+  "/home/kali_37/common/productivity/lifescope/models.py": {
+    "mtime": 1781539928.4859722,
+    "ast_hash": "a6893d5a7bbc8c653b910bd0fcf84c00",
+    "semantic_hash": "a6893d5a7bbc8c653b910bd0fcf84c00"
+  },
+  "/home/kali_37/common/productivity/lifescope/prompt.py": {
+    "mtime": 1781663880.8764331,
+    "ast_hash": "397efbc9101ce52d5d92abf47a05ff07",
+    "semantic_hash": "397efbc9101ce52d5d92abf47a05ff07"
+  },
+  "/home/kali_37/common/productivity/lifescope/runtime_status.py": {
+    "mtime": 1781542010.6525962,
+    "ast_hash": "35e45bf1d92070af7cf3024d04d098c0",
+    "semantic_hash": "35e45bf1d92070af7cf3024d04d098c0"
+  },
+  "/home/kali_37/common/productivity/lifescope/service_linux.py": {
+    "mtime": 1781604586.068577,
+    "ast_hash": "f53c12472a58b296a09d6763f9208c48",
+    "semantic_hash": "f53c12472a58b296a09d6763f9208c48"
+  },
+  "/home/kali_37/common/productivity/lifescope/setup_autostart.py": {
+    "mtime": 1781542996.4092286,
+    "ast_hash": "80d29fce24ced0224bc869c508b068f8",
+    "semantic_hash": "80d29fce24ced0224bc869c508b068f8"
+  },
+  "/home/kali_37/common/productivity/lifescope/storage/__init__.py": {
+    "mtime": 1781536539.523909,
+    "ast_hash": "90a601d054bbc6dcdb94780f1393df4c",
+    "semantic_hash": "90a601d054bbc6dcdb94780f1393df4c"
+  },
+  "/home/kali_37/common/productivity/lifescope/storage/database.py": {
+    "mtime": 1781610041.1929815,
+    "ast_hash": "be3a3cc9a7aa21b93428b5de1fb142cb",
+    "semantic_hash": "be3a3cc9a7aa21b93428b5de1fb142cb"
+  },
+  "/home/kali_37/common/productivity/lifescope/storage/schema.sql": {
+    "mtime": 1781536546.072931,
+    "ast_hash": "8b7668ab9439260822381ab6ceddd3f9",
+    "semantic_hash": "8b7668ab9439260822381ab6ceddd3f9"
+  },
+  "/home/kali_37/common/productivity/lifescope/tracker.py": {
+    "mtime": 1781601989.3592105,
+    "ast_hash": "a43083a11d77445a8924bf748b9b1ae5",
+    "semantic_hash": "a43083a11d77445a8924bf748b9b1ae5"
+  },
+  "/home/kali_37/common/productivity/lifescope/vision.py": {
+    "mtime": 1781540150.4072447,
+    "ast_hash": "ee8cbb30d3893852af57ed906be5642f",
+    "semantic_hash": "ee8cbb30d3893852af57ed906be5642f"
+  },
+  "/home/kali_37/common/productivity/lifescope/wayland_env.py": {
+    "mtime": 1781603984.924677,
+    "ast_hash": "27fc25eec2ae059935226f69e40e40f1",
+    "semantic_hash": "27fc25eec2ae059935226f69e40e40f1"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/__init__.py": {
+    "mtime": 1781542255.574843,
+    "ast_hash": "0ea0b8f3e3af1b9edb47cb1edf9e909a",
+    "semantic_hash": "0ea0b8f3e3af1b9edb47cb1edf9e909a"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/api.py": {
+    "mtime": 1781610279.8223848,
+    "ast_hash": "913f28c18909d90f0f27e54a8a88e8cb",
+    "semantic_hash": "913f28c18909d90f0f27e54a8a88e8cb"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/frontend/package.json": {
+    "mtime": 1781542404.4443727,
+    "ast_hash": "a54cb4b9ac613099ef71a057c8940bb5",
+    "semantic_hash": "a54cb4b9ac613099ef71a057c8940bb5"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/frontend/src/api.ts": {
+    "mtime": 1781610383.0029058,
+    "ast_hash": "1afe49319825711b339250ebdda388cb",
+    "semantic_hash": "1afe49319825711b339250ebdda388cb"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/frontend/src/app.ts": {
+    "mtime": 1781610473.7397754,
+    "ast_hash": "11b39c859af87e57ace770b1cc8ee1c3",
+    "semantic_hash": "11b39c859af87e57ace770b1cc8ee1c3"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/frontend/src/charts.ts": {
+    "mtime": 1781610406.2926018,
+    "ast_hash": "45afe82df3406913972caa1101f4ffdd",
+    "semantic_hash": "45afe82df3406913972caa1101f4ffdd"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/frontend/src/dom.ts": {
+    "mtime": 1781542455.6310437,
+    "ast_hash": "6820bc1f54edff6574ca335de95f5a3f",
+    "semantic_hash": "6820bc1f54edff6574ca335de95f5a3f"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/frontend/src/types.ts": {
+    "mtime": 1781610351.8333292,
+    "ast_hash": "60aced218cacdfe6d5f4eb84cc36b6c0",
+    "semantic_hash": "60aced218cacdfe6d5f4eb84cc36b6c0"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/frontend/tsconfig.json": {
+    "mtime": 1781542413.7483118,
+    "ast_hash": "57c4cde6a735b862dde9d9b90567f1eb",
+    "semantic_hash": "57c4cde6a735b862dde9d9b90567f1eb"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/server.py": {
+    "mtime": 1781610314.8308575,
+    "ast_hash": "06783468f308339d76a307bb6ab874c5",
+    "semantic_hash": "06783468f308339d76a307bb6ab874c5"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/static/api.js": {
+    "mtime": 1781610553.6448903,
+    "ast_hash": "ab2a0bd3ff55198597d5c9ecb029f204",
+    "semantic_hash": "ab2a0bd3ff55198597d5c9ecb029f204"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/static/app.js": {
+    "mtime": 1781610553.66189,
+    "ast_hash": "594e7d6a5ac37118d2f943b0bf4c7886",
+    "semantic_hash": "594e7d6a5ac37118d2f943b0bf4c7886"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/static/charts.js": {
+    "mtime": 1781610553.6538901,
+    "ast_hash": "885d95a8a671183cc289d970b8071c67",
+    "semantic_hash": "885d95a8a671183cc289d970b8071c67"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/static/dom.js": {
+    "mtime": 1781610553.6478903,
+    "ast_hash": "e8d907258f3e16a2a3634d67d6069ee4",
+    "semantic_hash": "e8d907258f3e16a2a3634d67d6069ee4"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/static/types.js": {
+    "mtime": 1781610553.6418903,
+    "ast_hash": "d1a502561c30c518430b7454a4e28da0",
+    "semantic_hash": "d1a502561c30c518430b7454a4e28da0"
+  },
+  "/home/kali_37/common/productivity/tests/conftest.py": {
+    "mtime": 1781538842.7397304,
+    "ast_hash": "296a8870984e82bde813e33ac8cf0fdc",
+    "semantic_hash": "296a8870984e82bde813e33ac8cf0fdc"
+  },
+  "/home/kali_37/common/productivity/tests/test_activity.py": {
+    "mtime": 1781543042.116364,
+    "ast_hash": "656b24ff68f1f79b705479e218503851",
+    "semantic_hash": "656b24ff68f1f79b705479e218503851"
+  },
+  "/home/kali_37/common/productivity/tests/test_analytics.py": {
+    "mtime": 1781610740.331142,
+    "ast_hash": "2ea42859358c9772ce5e73eeb4b0302a",
+    "semantic_hash": "2ea42859358c9772ce5e73eeb4b0302a"
+  },
+  "/home/kali_37/common/productivity/tests/test_capture.py": {
+    "mtime": 1781604409.2248979,
+    "ast_hash": "27b0e9b6f15709543dc0f596386be7fc",
+    "semantic_hash": "27b0e9b6f15709543dc0f596386be7fc"
+  },
+  "/home/kali_37/common/productivity/tests/test_config.py": {
+    "mtime": 1781609966.728098,
+    "ast_hash": "8858372dff12de47d230dcc9db6f88a0",
+    "semantic_hash": "8858372dff12de47d230dcc9db6f88a0"
+  },
+  "/home/kali_37/common/productivity/tests/test_focus.py": {
+    "mtime": 1781602344.5900242,
+    "ast_hash": "7d4b1bfbad0a665f6d8844d3266386dc",
+    "semantic_hash": "7d4b1bfbad0a665f6d8844d3266386dc"
+  },
+  "/home/kali_37/common/productivity/tests/test_models.py": {
+    "mtime": 1781539928.486972,
+    "ast_hash": "2da4868d1ac5f9962dc8ca63ccb25188",
+    "semantic_hash": "2da4868d1ac5f9962dc8ca63ccb25188"
+  },
+  "/home/kali_37/common/productivity/tests/test_runtime_status.py": {
+    "mtime": 1781543059.8039503,
+    "ast_hash": "66dce1bde6d4d15a0ad12c2e0c0ba61a",
+    "semantic_hash": "66dce1bde6d4d15a0ad12c2e0c0ba61a"
+  },
+  "/home/kali_37/common/productivity/tests/test_service_linux.py": {
+    "mtime": 1781604603.2815428,
+    "ast_hash": "94926640a3ea8ad406c6d61446f97a54",
+    "semantic_hash": "94926640a3ea8ad406c6d61446f97a54"
+  },
+  "/home/kali_37/common/productivity/tests/test_storage.py": {
+    "mtime": 1781610665.0807993,
+    "ast_hash": "9e85236eaabfe50ca9caa68dbd682d44",
+    "semantic_hash": "9e85236eaabfe50ca9caa68dbd682d44"
+  },
+  "/home/kali_37/common/productivity/tests/test_tracker_capture.py": {
+    "mtime": 1781602639.7480571,
+    "ast_hash": "5596a026c5904a9c233293d8d99d2fb4",
+    "semantic_hash": "5596a026c5904a9c233293d8d99d2fb4"
+  },
+  "/home/kali_37/common/productivity/tests/test_tracker_gate.py": {
+    "mtime": 1781543159.0105278,
+    "ast_hash": "8881c65271482d1d91de2e1408c708d0",
+    "semantic_hash": "8881c65271482d1d91de2e1408c708d0"
+  },
+  "/home/kali_37/common/productivity/tests/test_vision.py": {
+    "mtime": 1781539928.486972,
+    "ast_hash": "f5765d32dad9f9e3ad6492ce2666c060",
+    "semantic_hash": "f5765d32dad9f9e3ad6492ce2666c060"
+  },
+  "/home/kali_37/common/productivity/tests/test_wayland_env.py": {
+    "mtime": 1781604382.5369403,
+    "ast_hash": "9d9435e6ddc28609af2ae8e07c98a5e2",
+    "semantic_hash": "9d9435e6ddc28609af2ae8e07c98a5e2"
+  },
+  "/home/kali_37/common/productivity/tests/test_web_api.py": {
+    "mtime": 1781610770.7898917,
+    "ast_hash": "a8048a75d3572d943299deccc70da553",
+    "semantic_hash": "a8048a75d3572d943299deccc70da553"
+  },
+  "/home/kali_37/common/productivity/README.md": {
+    "mtime": 1781544199.1427097,
+    "ast_hash": "20f256f8a1cfd7f03ffb577784e65914",
+    "semantic_hash": "20f256f8a1cfd7f03ffb577784e65914"
+  },
+  "/home/kali_37/common/productivity/lifescope/web/static/index.html": {
+    "mtime": 1781542593.0972278,
+    "ast_hash": "8507da92a90042285ce7b2b4b97d6169",
+    "semantic_hash": "8507da92a90042285ce7b2b4b97d6169"
+  },
+  "/home/kali_37/common/productivity/what_to.md": {
+    "mtime": 1781534182.8565464,
+    "ast_hash": "5ff2b976953570c2ca076d17a022addf",
+    "semantic_hash": "5ff2b976953570c2ca076d17a022addf"
+  },
+  "/home/kali_37/common/productivity/tests/test_prompt.py": {
+    "mtime": 1781663899.2703857,
+    "ast_hash": "b6a7c6f2888f6fe600f14d3f7358fdb9",
+    "semantic_hash": "b6a7c6f2888f6fe600f14d3f7358fdb9"
+  },
+  "/home/kali_37/common/productivity/tests/test_web_server.py": {
+    "mtime": 1781610800.8146532,
+    "ast_hash": "9b85b52ffe34bd044542105e8c75f4f4",
+    "semantic_hash": "9b85b52ffe34bd044542105e8c75f4f4"
+  }
+}

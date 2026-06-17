@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lifescope"
+version = "1.0.0"
+description = "AI productivity intelligence system — screenshots your monitors, analyses them with a vision model, and tells you how you actually spend your time."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "LifeScope" }]
+keywords = ["productivity", "screenshots", "ai", "vision", "time-tracking"]
+
+dependencies = [
+    "mss>=9.0.0",
+    "Pillow>=10.0.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.0.0",
+    "click>=8.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.8",
+    "types-requests",
+]
+
+[project.scripts]
+lifescope = "lifescope.cli:main"
+
+[tool.setuptools]
+packages = [
+    "lifescope",
+    "lifescope.storage",
+    "lifescope.analytics",
+    "lifescope.cli",
+    "lifescope.web",
+]
+
+[tool.setuptools.package-data]
+"lifescope.storage" = ["*.sql"]
+"lifescope.web" = ["static/*", "systemd/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+# `winreg` is a Windows-only stdlib module; its attributes are unresolvable when
+# type-checking on Linux/macOS. The usage is guarded at runtime by sys.platform.
+[[tool.mypy.overrides]]
+module = "lifescope.setup_autostart"
+disable_error_code = ["attr-defined"]

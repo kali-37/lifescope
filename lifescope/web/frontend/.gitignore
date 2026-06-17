@@ -1,0 +1,5 @@
+# Node tooling for building the dashboard frontend. The compiled output lives in
+# ../static (which IS committed); none of this needs to be.
+node_modules/
+package-lock.json
+*.tsbuildinfo

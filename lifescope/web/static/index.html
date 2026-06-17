@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>LifeScope</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%237c9cff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%237c9cff'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1 class="brand-name">LifeScope</h1>
+            <p class="brand-sub" id="range-label">Loading…</p>
+          </div>
+        </div>
+
+        <div class="status-pill" title="Tracker daemon status">
+          <span class="status-dot off" id="status-dot"></span>
+          <div class="status-body">
+            <span class="status-text" id="status-text">Checking…</span>
+            <span class="status-detail" id="status-detail"></span>
+          </div>
+        </div>
+      </header>
+
+      <nav class="range-bar" id="range-bar" aria-label="Date range"></nav>
+
+      <main class="report" id="report">
+        <div class="empty-state"><p>Loading…</p></div>
+      </main>
+
+      <aside class="sidecards">
+        <section class="card keyring" id="keyring"></section>
+        <section class="card streaks" id="streaks"></section>
+      </aside>
+
+      <footer class="footer">
+        <span>LifeScope — local-first productivity intelligence</span>
+        <span class="footer-dim">data never leaves this machine</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
