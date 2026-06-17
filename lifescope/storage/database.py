@@ -25,8 +25,13 @@ from lifescope.models import Session, Snapshot
 
 _SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
-# Rows where the model failed to produce usable data are excluded from analytics.
-_VALID = "parse_error = 0"
+# Rows excluded from the activity analytics: ones the model could not parse, and
+# idle rows the screen-diff gate stored without a vision call (a static screen
+# carries no model-inferred activity, so counting it as a focus=0 break would skew
+# focus/category aggregates). Idle rows are still kept in the table — they feed the
+# HMI recovery/away signals and appear in raw exports — just not the v1 roll-ups.
+# IFNULL guards databases migrated from v1 where the column may read NULL.
+_VALID = "parse_error = 0 AND IFNULL(is_idle, 0) = 0"
 
 
 def _d(value: str | date) -> str:
@@ -339,6 +344,19 @@ class Database:
         row = self.query_one(
             "SELECT COUNT(*) AS n FROM snapshots "
             "WHERE date BETWEEN ? AND ? AND parse_error = 1",
+            (_d(start), _d(end)),
+        )
+        return int(row["n"]) if row else 0
+
+    def idle_count(self, start: str | date, end: str | date) -> int:
+        """How many captures in range the idle gate skipped (no vision call).
+
+        A direct measure of the token saving: each idle row is one vision call
+        that did not happen because the screen was static.
+        """
+        row = self.query_one(
+            "SELECT COUNT(*) AS n FROM snapshots "
+            "WHERE date BETWEEN ? AND ? AND IFNULL(is_idle, 0) = 1",
             (_d(start), _d(end)),
         )
         return int(row["n"]) if row else 0

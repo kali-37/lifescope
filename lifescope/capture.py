@@ -32,6 +32,7 @@ from pathlib import Path
 import mss
 from PIL import Image
 
+from lifescope import framediff
 from lifescope.config import Settings
 from lifescope.focus import FocusDetector, FocusedMonitor
 from lifescope.logging_setup import get_logger
@@ -100,6 +101,10 @@ class MonitorCapturer:
         self._settings = settings
         self._focus = focus_detector or FocusDetector()
         self._grab = output_grabber or grim_grab
+        # Previous screen-diff signature per monitor_index, so each monitor's idle
+        # detection is independent and they never cross-contaminate. Populated
+        # lazily on first capture of each monitor.
+        self._last_signature: dict[int, framediff.Signature] = {}
 
     def capture_active(self, *, when: datetime | None = None) -> list[MonitorFrame]:
         """Capture only the focused monitor — the screen the user is on.
@@ -207,13 +212,26 @@ class MonitorCapturer:
         return frames
 
     def _encode(self, image: Image.Image, index: int, when: datetime) -> MonitorFrame:
-        """Resize → JPEG → base64, and optionally persist to disk."""
+        """Resize → JPEG → base64, and optionally persist to disk.
+
+        Also computes the screen-diff ``changed_fraction`` against this monitor's
+        previous frame (per ``index``, so monitors stay independent) and updates
+        the stored signature for next time. The fraction is ``None`` on a
+        monitor's first capture — there is no baseline to compare against yet.
+        """
         width, height = image.size
         max_w = self._settings.max_image_width
         if width > max_w:
             ratio = max_w / float(width)
             image = image.resize((max_w, int(height * ratio)), Image.Resampling.LANCZOS)
             width, height = image.size
+
+        # Screen-diff against the previous capture of this monitor. Signature is
+        # taken from the (post-resize) image so it is comparable tick-to-tick.
+        sig = framediff.signature(image)
+        prev = self._last_signature.get(index)
+        changed = None if prev is None else framediff.changed_fraction(prev, sig)
+        self._last_signature[index] = sig
 
         buffer = BytesIO()
         image.save(buffer, format="JPEG", quality=self._settings.screenshot_quality)
@@ -230,6 +248,7 @@ class MonitorCapturer:
             height=height,
             image_b64=b64,
             saved_path=saved_path,
+            changed_fraction=changed,
         )
 
     def _persist(self, jpeg_bytes: bytes, index: int, when: datetime) -> str | None:

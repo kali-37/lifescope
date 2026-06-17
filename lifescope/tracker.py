@@ -174,6 +174,14 @@ class Tracker:
             )
 
         for frame in frames:
+            # Screen-diff idle gate: a virtually unchanged screen has nothing new
+            # for the model to read, so skip the (paid) vision call and record a
+            # lightweight idle row instead. The biggest token saver in the loop.
+            if self._is_idle_frame(frame):
+                analysis = Analysis.idle()
+                self._store(frame, analysis, when, is_idle=True)
+                self._render_idle(frame)
+                continue
             analysis = self._vision.analyze(frame.image_b64)
             self._store(frame, analysis, when)
             self._render_analysis(frame, analysis)
@@ -183,7 +191,22 @@ class Tracker:
         self._last_capture_at = when.isoformat(timespec="seconds")
         self._write_status(state=ScreenState.ACTIVE.value)
 
-    def _store(self, frame: MonitorFrame, analysis: Analysis, when: datetime) -> None:
+    def _is_idle_frame(self, frame: MonitorFrame) -> bool:
+        """True when the idle gate should skip the vision call for ``frame``.
+
+        Requires the gate to be enabled, a known change fraction (``None`` means
+        first capture of this monitor — always analyse), and that fraction to be
+        below the configured threshold (i.e. the screen barely changed).
+        """
+        return (
+            self._settings.idle_skip_ai
+            and frame.changed_fraction is not None
+            and frame.changed_fraction < self._settings.idle_diff_threshold
+        )
+
+    def _store(
+        self, frame: MonitorFrame, analysis: Analysis, when: datetime, *, is_idle: bool = False
+    ) -> None:
         snapshot = Snapshot(
             timestamp=when,
             monitor_index=frame.monitor_index,
@@ -191,6 +214,7 @@ class Tracker:
             session_id=self._session.session_id,
             interval_minutes=self._last_interval_minutes,
             screenshot_path=relative_path(frame.saved_path, self._settings.data_dir),
+            is_idle=is_idle,
         )
         try:
             self._db.insert_snapshot(snapshot)
@@ -252,6 +276,14 @@ class Tracker:
         if a.parse_error:
             title += "  [red](parse error)[/red]"
         self._console.print(Panel(table, title=title, border_style=cat_style, expand=False))
+
+    def _render_idle(self, frame: MonitorFrame) -> None:
+        pct = (frame.changed_fraction or 0.0) * 100
+        self._console.print(
+            f"           [dim]Monitor {frame.monitor_index} → idle "
+            f"({pct:.1f}% changed) — vision skipped, tokens saved.[/dim]",
+            highlight=False,
+        )
 
     def _render_alert(self, frame: MonitorFrame, a: Analysis, when: datetime) -> None:
         day = when.date().isoformat()

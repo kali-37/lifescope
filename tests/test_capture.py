@@ -205,6 +205,71 @@ def test_nonblank_mss_frame_is_kept(
     assert len(cap.capture_active()) == 1  # real (varied) frame survives the guard
 
 
+# ── screen-diff idle detection (per-monitor) ──────────────────────────────────
+class _SeqGrab:
+    """A grim stand-in that returns successive PNGs from a list (last repeats)."""
+
+    def __init__(self, pngs: list[bytes]) -> None:
+        self._pngs = pngs
+        self.calls = 0
+
+    def __call__(self, name: str | None = None) -> bytes | None:
+        png = self._pngs[min(self.calls, len(self._pngs) - 1)]
+        self.calls += 1
+        return png
+
+
+def test_first_capture_has_no_change_fraction(settings: Settings) -> None:
+    focused = FocusedMonitor(monitor_id=0, name="eDP-1", x=0, y=0, width=200, height=150)
+    grab = _SeqGrab([_png_bytes(200, 150, color=(40, 80, 120))])
+    cap = MonitorCapturer(settings, focus_detector=StubFocus(focused), output_grabber=grab)
+
+    frame = cap.capture_active()[0]
+    # No baseline yet → unknown change → must be analysed (not idle).
+    assert frame.changed_fraction is None
+
+
+def test_identical_successive_frames_report_zero_change(settings: Settings) -> None:
+    focused = FocusedMonitor(monitor_id=0, name="eDP-1", x=0, y=0, width=200, height=150)
+    png = _png_bytes(200, 150, color=(40, 80, 120))
+    grab = _SeqGrab([png, png])  # same image twice
+    cap = MonitorCapturer(settings, focus_detector=StubFocus(focused), output_grabber=grab)
+
+    first = cap.capture_active()[0]
+    second = cap.capture_active()[0]
+    assert first.changed_fraction is None
+    assert second.changed_fraction == 0.0  # static screen → idle candidate
+
+
+def test_changed_frame_reports_high_change(settings: Settings) -> None:
+    focused = FocusedMonitor(monitor_id=0, name="eDP-1", x=0, y=0, width=200, height=150)
+    # Use non-black colors so neither frame trips the blank-frame guard; the large
+    # luma jump between them is what should register as a high change fraction.
+    grab = _SeqGrab(
+        [_png_bytes(200, 150, color=(30, 30, 30)), _png_bytes(200, 150, color=(240, 240, 240))]
+    )
+    cap = MonitorCapturer(settings, focus_detector=StubFocus(focused), output_grabber=grab)
+
+    cap.capture_active()  # dark baseline
+    second = cap.capture_active()[0]  # now bright
+    assert second.changed_fraction == 1.0
+
+
+def test_encode_tracks_signatures_per_monitor_independently(settings: Settings) -> None:
+    # Drive _encode directly to prove each monitor_index keeps its own baseline.
+    cap = MonitorCapturer(settings, focus_detector=StubFocus(None), output_grabber=_FakeGrab(None))
+    when = datetime(2026, 6, 16, 10, 0, 0)
+    img_a = Image.new("RGB", (200, 150), (30, 60, 90))
+    img_b = Image.new("RGB", (200, 150), (200, 200, 200))
+
+    assert cap._encode(img_a, 0, when).changed_fraction is None  # monitor 0 first
+    assert cap._encode(img_b, 1, when).changed_fraction is None  # monitor 1 first (independent)
+    assert cap._encode(img_a, 0, when).changed_fraction == 0.0  # monitor 0 unchanged
+    assert cap._encode(img_b, 1, when).changed_fraction == 0.0  # monitor 1 unchanged
+    # Changing monitor 0 must not have been influenced by monitor 1's frames.
+    assert cap._encode(img_b, 0, when).changed_fraction == 1.0
+
+
 # ── geometry matcher ──────────────────────────────────────────────────────────
 def test_match_focused_index_by_resolution() -> None:
     monitors = [{"width": 1440, "height": 900}, {"width": 1600, "height": 900}]

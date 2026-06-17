@@ -280,3 +280,33 @@ class TestWritePath:
     def test_context_manager_closes(self, tmp_path) -> None:
         with Database(tmp_path / "ctx.db").init_schema() as db:
             assert db.overview_totals(date(2026, 1, 1), date(2026, 1, 1))["screenshots"] == 0
+
+
+# ── idle-gate rows: excluded from analytics, counted separately ─────────────────
+class TestIdleRows:
+    def _idle_snap(self, ts: datetime, session_id: str) -> Snapshot:
+        return Snapshot(
+            timestamp=ts,
+            monitor_index=0,
+            analysis=Analysis.idle(),
+            session_id=session_id,
+            interval_minutes=10,
+            is_idle=True,
+        )
+
+    def test_idle_rows_excluded_from_aggregates_but_counted(self, seeded_db: Database) -> None:
+        before = seeded_db.overview_totals(START, END)["screenshots"]
+        seeded_db.start_session(Session(session_id="idle-s", started_at=datetime(2026, 6, 11, 7, 0)))
+        seeded_db.insert_snapshot(self._idle_snap(datetime(2026, 6, 11, 7, 30), "idle-s"))
+        seeded_db.insert_snapshot(self._idle_snap(datetime(2026, 6, 11, 7, 40), "idle-s"))
+
+        # Activity roll-ups are unchanged — idle rows do not skew focus/category.
+        assert seeded_db.overview_totals(START, END)["screenshots"] == before
+        assert "break" not in {r["category"] for r in seeded_db.category_breakdown(START, END)}
+        assert all(
+            "idle" not in (r["activity"] or "") for r in seeded_db.timeline_rows(START, END)
+        )
+        # ...but the idle gate's savings are observable, and raw export keeps them.
+        assert seeded_db.idle_count(START, END) == 2
+        raw = seeded_db.raw_rows(START, END)
+        assert sum(int(r["is_idle"]) for r in raw) == 2

@@ -54,14 +54,31 @@ class FakeVision:
         )
 
 
-def _frame(index: int) -> MonitorFrame:
-    return MonitorFrame(monitor_index=index, width=1280, height=720, image_b64="x", saved_path=None)
+def _frame(index: int, *, changed_fraction: float | None = None) -> MonitorFrame:
+    return MonitorFrame(
+        monitor_index=index,
+        width=1280,
+        height=720,
+        image_b64="x",
+        saved_path=None,
+        changed_fraction=changed_fraction,
+    )
 
 
-def _tracker(tmp_path: Path, *, active_only: bool, frames: list[MonitorFrame]):
+def _tracker(
+    tmp_path: Path,
+    *,
+    active_only: bool,
+    frames: list[MonitorFrame],
+    idle_skip_ai: bool | None = None,
+):
     os.environ["OPENROUTER_KEYS"] = "sk-or-test|t"
     os.environ["DATA_DIR"] = str(tmp_path)
     os.environ["ACTIVE_MONITOR_ONLY"] = "true" if active_only else "false"
+    if idle_skip_ai is None:
+        os.environ.pop("IDLE_SKIP_AI", None)
+    else:
+        os.environ["IDLE_SKIP_AI"] = "true" if idle_skip_ai else "false"
     settings = Settings.from_env()
     db = Database(settings.db_path).init_schema()
     cap = FakeCapturer(frames)
@@ -110,4 +127,74 @@ def test_tick_empty_capture_stores_nothing(tmp_path: Path) -> None:
 
     assert vision.calls == 0
     assert db.raw_rows("1970-01-01", "2999-01-01") == []
+    os.environ.pop("ACTIVE_MONITOR_ONLY", None)
+
+
+# ── screen-diff idle gate ──────────────────────────────────────────────────────
+def test_static_frame_skips_vision_and_stores_idle(tmp_path: Path) -> None:
+    # changed_fraction 0.0 < default IDLE_DIFF_THRESHOLD (0.05) → idle.
+    frame = _frame(1, changed_fraction=0.0)
+    t, db, cap, vision, settings = _tracker(tmp_path, active_only=True, frames=[frame])
+    t._tick()
+
+    assert vision.calls == 0  # the whole point: no paid call on a static screen
+    rows = db.raw_rows("1970-01-01", "2999-01-01")
+    assert len(rows) == 1
+    assert rows[0]["is_idle"] == 1
+    # An idle frame skips analysis but must still account for the time it covers.
+    assert rows[0]["interval_minutes"] == settings.min_interval_minutes
+    assert db.idle_count("1970-01-01", "2999-01-01") == 1
+    # Idle rows are excluded from the activity roll-ups.
+    assert db.overview_totals("1970-01-01", "2999-01-01")["screenshots"] == 0
+    os.environ.pop("ACTIVE_MONITOR_ONLY", None)
+
+
+def test_changed_frame_calls_vision(tmp_path: Path) -> None:
+    frame = _frame(1, changed_fraction=0.5)  # well above threshold
+    t, db, cap, vision, _ = _tracker(tmp_path, active_only=True, frames=[frame])
+    t._tick()
+
+    assert vision.calls == 1
+    rows = db.raw_rows("1970-01-01", "2999-01-01")
+    assert len(rows) == 1
+    assert rows[0]["is_idle"] == 0
+    assert db.idle_count("1970-01-01", "2999-01-01") == 0
+    os.environ.pop("ACTIVE_MONITOR_ONLY", None)
+
+
+def test_first_frame_unknown_change_calls_vision(tmp_path: Path) -> None:
+    # changed_fraction None (first capture of a monitor) must never be treated idle.
+    frame = _frame(1, changed_fraction=None)
+    t, db, cap, vision, _ = _tracker(tmp_path, active_only=True, frames=[frame])
+    t._tick()
+
+    assert vision.calls == 1
+    assert db.raw_rows("1970-01-01", "2999-01-01")[0]["is_idle"] == 0
+    os.environ.pop("ACTIVE_MONITOR_ONLY", None)
+
+
+def test_idle_skip_disabled_always_calls_vision(tmp_path: Path) -> None:
+    frame = _frame(1, changed_fraction=0.0)  # static, but gate disabled
+    t, db, cap, vision, _ = _tracker(
+        tmp_path, active_only=True, frames=[frame], idle_skip_ai=False
+    )
+    t._tick()
+
+    assert vision.calls == 1  # gate off → model is consulted even on a static screen
+    assert db.raw_rows("1970-01-01", "2999-01-01")[0]["is_idle"] == 0
+    os.environ.pop("ACTIVE_MONITOR_ONLY", None)
+    os.environ.pop("IDLE_SKIP_AI", None)
+
+
+def test_idle_and_active_monitors_independent_in_one_tick(tmp_path: Path) -> None:
+    # Multi-monitor tick: one static screen (idle), one active (analysed).
+    frames = [_frame(0, changed_fraction=0.0), _frame(1, changed_fraction=0.8)]
+    t, db, cap, vision, _ = _tracker(tmp_path, active_only=False, frames=frames)
+    t._tick()
+
+    assert vision.calls == 1  # only the changed monitor hit the model
+    rows = {r["monitor_index"]: r for r in db.raw_rows("1970-01-01", "2999-01-01")}
+    assert rows[0]["is_idle"] == 1
+    assert rows[1]["is_idle"] == 0
+    assert db.idle_count("1970-01-01", "2999-01-01") == 1
     os.environ.pop("ACTIVE_MONITOR_ONLY", None)

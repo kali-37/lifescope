@@ -109,6 +109,30 @@ class Analysis:
             raw_response=raw,
         )
 
+    @classmethod
+    def idle(cls) -> Analysis:
+        """Synthetic Analysis for an idle frame the screen-diff gate skipped.
+
+        The screen was effectively unchanged since the previous capture, so the
+        vision call was skipped to save tokens. This carries no model inference —
+        it is a neutral marker. The accompanying :class:`Snapshot` sets
+        ``is_idle=True``, which is how analytics tell an idle frame apart from a
+        genuine ``break``. ``parse_error`` stays False: an idle frame is valid,
+        just uninformative.
+        """
+        return cls(
+            activity="idle (screen unchanged)",
+            category=Category.BREAK,
+            dopamine_level=Dopamine.LOW,
+            focus_score=0,
+            app_name="",
+            details="Screen unchanged since the last capture; vision skipped to save tokens.",
+            discipline_alert=False,
+            tags=[],
+            parse_error=False,
+            raw_response=None,
+        )
+
 
 @dataclass(slots=True)
 class MonitorFrame:
@@ -119,6 +143,11 @@ class MonitorFrame:
     height: int
     image_b64: str
     saved_path: str | None = None
+    # Fraction (0.0..1.0) of the screen-diff signature that changed since this
+    # monitor's previous capture. ``None`` on the first capture of a monitor (no
+    # baseline yet). The tracker's idle gate reads this to decide whether to skip
+    # the vision call for a static screen.
+    changed_fraction: float | None = None
 
 
 @dataclass(slots=True)
