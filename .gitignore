@@ -1,6 +1,6 @@
 # Secrets
 .env
-
+graphify_out/
 # Runtime data (screenshots + database + logs)
 data/
 *.db
